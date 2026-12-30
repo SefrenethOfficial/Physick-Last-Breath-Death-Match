@@ -243,13 +243,13 @@ function attack() { if (!GAME.on || PL.dead) return; const W = PL.W;
   if (W.melee) { if (PL.swingT < W.cd) return; PL.swingT = 0; PL.hitDue = .09; playOnce('swing', .5); }
   else { if (PL.reloadT > 0 || PL.fireT < W.cd) return; if (W.ammo <= 0) return reload(); W.ammo--; PL.fireT = 0; PL.kick = W.kick; PL.pitch = Math.min(1.5, PL.pitch + .008 + .022 * W.kick); { const g = gunSound(W); playOnce(g[0], g[1], g[2]); }
     if (W.rocket) { rocketFire(); return; }
-    for (let p = 0; p < W.pellets; p++) hitScan(300, W.dmg, 0, false, W.spread * (PL.zoom ? .15 : aimOn() ? .45 : 1) * (PL.grounded ? 1 : 1.8)); } }
+    for (let p = 0; p < W.pellets; p++) hitScan(3000, W.dmg, 0, false, W.spread * (PL.zoom ? .15 : aimOn() ? .45 : 1) * (PL.grounded ? 1 : 1.8)); } }
 function reload() { const W = PL.W; if (!W.melee && PL.reloadT <= 0 && W.ammo < W.mag && W.res > 0) { PL.reloadT = W.rl; playOnce('reload', .5); } }
 function toggleZoom(on) { if (!PL.W.zoom) on = false; if (PL.zoom === on) return; PL.zoom = on; camera.fov = on ? 18 : 74; camera.updateProjectionMatrix(); $('scope').style.display = on ? 'block' : 'none'; }
 const _hv = V3();
 function hitScan(len, dmg, force, melee, spread = 0) { const o = camera.getWorldPosition(V3()), d = camera.getWorldDirection(V3()); if (spread) d.set(d.x + (Math.random() - .5) * 2 * spread, d.y + (Math.random() - .5) * 2 * spread, d.z + (Math.random() - .5) * 2 * spread).normalize();
   const hit = world.castRayAndGetNormal(new RAPIER.Ray(o, d), len, true, undefined, undefined, PL.col), point = hit ? o.clone().addScaledVector(d, hit.timeOfImpact) : null;
-  if (!melee) tracer(PL.W.muzzle && !PL.zoom ? vmGun.localToWorld(PL.W.muzzle.clone()) : o.clone().addScaledVector(d, .5), point || o.clone().addScaledVector(d, 160));
+  if (!melee) tracer(PL.W.muzzle && !PL.zoom ? vmGun.localToWorld(PL.W.muzzle.clone()) : o.clone().addScaledVector(d, .5), point || o.clone().addScaledVector(d, 600));
   if (!hit) return; const b = hit.collider.parent(), T = b && b.userData && b.userData.tgt, n = V3(hit.normal.x, hit.normal.y, hit.normal.z);
   if (T) { const head = point.y - T.base > 1.52 && !melee; hurtTarget(T, PL.W.gold && !melee ? 9999 : head ? dmg * 2.5 : dmg, PL.W.gold && !melee); puff(point, n.multiplyScalar(2)); if (melee) playOnce('punch', .45); return; }
   puff(point, n.clone().multiplyScalar(3)); if (melee) playOnce('punch', .35); else decal(point, n); }
